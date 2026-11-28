@@ -1,5 +1,11 @@
 # Onboarding de Empleado (Automatizado) – n8n
 
+**Integrantes:**
+- Nicolas Valencia Vergara
+- Juan Sebastián Ángel Ramirez
+- Diego Andrés Rincón Chila
+- Juan José Nieto Valencia
+
 Workflow construido en **n8n 2.37.10** (requiere una versión con *Data Tables*).
 Los correos se envían a **Mailpit**, un servidor de correo de pruebas que atrapa todos los mensajes y los muestra en una bandeja web, sin enviar nada a internet. No se necesitan cuentas de correo reales ni API keys.
 
