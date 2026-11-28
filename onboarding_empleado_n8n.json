@@ -1,0 +1,2006 @@
+{
+  "name": "Onboarding de Empleado (Automatizado) - Parcial Electiva V",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Registro de nueva contratación",
+        "formDescription": "Formulario de RRHH para iniciar el onboarding automatizado del nuevo empleado.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre completo",
+              "fieldType": "text",
+              "requiredField": true,
+              "placeholder": "Ej: Laura Gómez"
+            },
+            {
+              "fieldLabel": "Correo personal",
+              "fieldType": "email",
+              "requiredField": true,
+              "placeholder": "laura@gmail.com"
+            },
+            {
+              "fieldLabel": "Rol",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Desarrollador"
+                  },
+                  {
+                    "option": "Analista de Datos"
+                  },
+                  {
+                    "option": "Diseñador UX"
+                  },
+                  {
+                    "option": "Comercial"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Área",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Tecnología"
+                  },
+                  {
+                    "option": "Datos"
+                  },
+                  {
+                    "option": "Diseño"
+                  },
+                  {
+                    "option": "Ventas"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Fecha de ingreso",
+              "fieldType": "date",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "onboarding-registro",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "¡Registro recibido! El onboarding del empleado ya comenzó automáticamente."
+            }
+          }
+        }
+      },
+      "id": "a9adb9d6-8c8d-4de6-9fb7-87e4b78a1996",
+      "name": "1. Registro de nueva contratación",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "023be9c8-7119-4187-8bc5-b8afbd7a757f"
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "empleados_onboarding",
+        "columns": {
+          "column": [
+            {
+              "name": "empleado_id",
+              "type": "string"
+            },
+            {
+              "name": "nombre",
+              "type": "string"
+            },
+            {
+              "name": "correo_personal",
+              "type": "string"
+            },
+            {
+              "name": "correo_corporativo",
+              "type": "string"
+            },
+            {
+              "name": "usuario",
+              "type": "string"
+            },
+            {
+              "name": "rol",
+              "type": "string"
+            },
+            {
+              "name": "area",
+              "type": "string"
+            },
+            {
+              "name": "fecha_ingreso",
+              "type": "string"
+            },
+            {
+              "name": "estado",
+              "type": "string"
+            },
+            {
+              "name": "licencias",
+              "type": "string"
+            },
+            {
+              "name": "intentos_accesos",
+              "type": "number"
+            },
+            {
+              "name": "password_cambiada",
+              "type": "boolean"
+            },
+            {
+              "name": "mentor",
+              "type": "string"
+            },
+            {
+              "name": "documentos_firmados",
+              "type": "boolean"
+            },
+            {
+              "name": "fecha_firma",
+              "type": "string"
+            },
+            {
+              "name": "cursos_lms",
+              "type": "string"
+            },
+            {
+              "name": "calificacion_encuesta",
+              "type": "number"
+            },
+            {
+              "name": "comentario_encuesta",
+              "type": "string"
+            },
+            {
+              "name": "fecha_registro",
+              "type": "string"
+            },
+            {
+              "name": "fecha_cierre",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "68659266-2cb2-4a4e-83d9-92a44d032774",
+      "name": "Crear tabla empleados_onboarding (si no existe)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "tickets_ti",
+        "columns": {
+          "column": [
+            {
+              "name": "ticket_id",
+              "type": "string"
+            },
+            {
+              "name": "empleado_id",
+              "type": "string"
+            },
+            {
+              "name": "nombre",
+              "type": "string"
+            },
+            {
+              "name": "descripcion",
+              "type": "string"
+            },
+            {
+              "name": "intento",
+              "type": "number"
+            },
+            {
+              "name": "estado",
+              "type": "string"
+            },
+            {
+              "name": "fecha",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "46304eed-1eae-4688-8d62-c83991ed14b3",
+      "name": "Crear tabla tickets_ti (si no existe)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('1. Registro de nueva contratación').first().json;\nconst quitarTildes = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');\nconst partes = quitarTildes(f['Nombre completo'].trim().toLowerCase()).split(/\\s+/);\nconst usuario = partes.length > 1 ? `${partes[0]}.${partes[partes.length - 1]}` : partes[0];\n\nreturn [{ json: {\n  empleado_id: 'EMP-' + Date.now(),\n  nombre: f['Nombre completo'].trim(),\n  correo_personal: f['Correo personal'].trim().toLowerCase(),\n  correo_corporativo: `${usuario}@empresa.com`,\n  usuario,\n  rol: f['Rol'],\n  area: f['Área'],\n  fecha_ingreso: f['Fecha de ingreso'],\n  estado: 'Registrado',\n  fecha_registro: new Date().toISOString(),\n}}];"
+      },
+      "id": "d0a3cc2e-524e-48b7-8531-250d4af9f828",
+      "name": "Preparar expediente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "empleados_onboarding"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "empleado_id": "={{ $json.empleado_id }}",
+            "nombre": "={{ $json.nombre }}",
+            "correo_personal": "={{ $json.correo_personal }}",
+            "correo_corporativo": "={{ $json.correo_corporativo }}",
+            "usuario": "={{ $json.usuario }}",
+            "rol": "={{ $json.rol }}",
+            "area": "={{ $json.area }}",
+            "fecha_ingreso": "={{ $json.fecha_ingreso }}",
+            "estado": "={{ $json.estado }}",
+            "fecha_registro": "={{ $json.fecha_registro }}",
+            "intentos_accesos": "={{ 0 }}",
+            "password_cambiada": "={{ false }}",
+            "documentos_firmados": "={{ false }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "empleado_id",
+              "displayName": "empleado_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "correo_personal",
+              "displayName": "correo_personal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "correo_corporativo",
+              "displayName": "correo_corporativo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "usuario",
+              "displayName": "usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rol",
+              "displayName": "rol",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "area",
+              "displayName": "area",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha_ingreso",
+              "displayName": "fecha_ingreso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha_registro",
+              "displayName": "fecha_registro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "intentos_accesos",
+              "displayName": "intentos_accesos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "password_cambiada",
+              "displayName": "password_cambiada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "documentos_firmados",
+              "displayName": "documentos_firmados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4c9a428d-5ea8-4bd9-a9f6-077136964886",
+      "name": "Guardar expediente en el sistema",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Catálogo de herramientas/licencias que corresponden a cada rol\nconst LICENCIAS_POR_ROL = {\n  'Desarrollador':     ['Correo corporativo (Google Workspace)', 'Slack', 'GitHub', 'Jira', 'VPN'],\n  'Analista de Datos': ['Correo corporativo (Google Workspace)', 'Slack', 'Power BI', 'Acceso de lectura a BD', 'Jira'],\n  'Diseñador UX':      ['Correo corporativo (Google Workspace)', 'Slack', 'Figma', 'Jira'],\n  'Comercial':         ['Correo corporativo (Google Workspace)', 'Slack', 'HubSpot CRM'],\n};\n\nconst emp = $('Preparar expediente').first().json;\nconst licencias = LICENCIAS_POR_ROL[emp.rol] ?? ['Correo corporativo (Google Workspace)', 'Slack'];\n\n// Contraseña temporal aleatoria (se exige cambiarla en el primer inicio de sesión)\nconst chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';\nlet passwordTemporal = 'Tmp-';\nfor (let i = 0; i < 8; i++) passwordTemporal += chars[Math.floor(Math.random() * chars.length)];\n\n// $runIndex aumenta cada vez que el flujo regresa aquí desde un ticket de TI\nconst intento = $runIndex + 1;\n\nreturn [{ json: {\n  empleado_id: emp.empleado_id,\n  usuario: emp.usuario,\n  correo_corporativo: emp.correo_corporativo,\n  licencias,\n  licencias_texto: licencias.join(', '),\n  passwordTemporal,\n  intento,\n}}];"
+      },
+      "id": "21fc9d05-a9b3-4978-b745-7c2020beb7d3",
+      "name": "2. Creación automática de cuentas y licencias por rol",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "empleados_onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "empleado_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar expediente').first().json.empleado_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "licencias": "={{ $json.licencias_texto }}",
+            "intentos_accesos": "={{ $json.intento }}",
+            "estado": "={{ $json.intento > 1 ? 'Cuentas recreadas (corrección TI)' : 'Cuentas creadas' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "licencias",
+              "displayName": "licencias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "intentos_accesos",
+              "displayName": "intentos_accesos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d5ae7f31-861b-4dd3-9f3e-b00b71e7c1e1",
+      "name": "Registrar cuentas en el expediente",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Onboarding Empresa <onboarding@empresa.com>",
+        "toEmail": "={{ $('Preparar expediente').first().json.correo_personal }}",
+        "subject": "=¡Bienvenido/a a Empresa, {{ $('Preparar expediente').first().json.nombre }}! Tus credenciales de acceso",
+        "emailFormat": "html",
+        "html": "=<h2>¡Hola {{ $('Preparar expediente').first().json.nombre }}, bienvenido/a!</h2>\n<p>Ya creamos tus cuentas según tu rol de <b>{{ $('Preparar expediente').first().json.rol }}</b>.</p>\n<ul>\n<li><b>Usuario:</b> {{ $('2. Creación automática de cuentas y licencias por rol').last().json.usuario }}</li>\n<li><b>Correo corporativo:</b> {{ $('2. Creación automática de cuentas y licencias por rol').last().json.correo_corporativo }}</li>\n<li><b>Contraseña temporal:</b> {{ $('2. Creación automática de cuentas y licencias por rol').last().json.passwordTemporal }}</li>\n</ul>\n<p><b>Herramientas asignadas:</b> {{ $('2. Creación automática de cuentas y licencias por rol').last().json.licencias_texto }}</p>\n<p>Para tu primer inicio de sesión debes cambiar la contraseña obligatoriamente:</p>\n<p><a href=\"{{ $execution.resumeFormUrl }}\">👉 Iniciar sesión y cambiar contraseña</a></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3246431c-f5ac-44e8-a27a-3053fcd31d3a",
+      "name": "3. Envío de correo de bienvenida y credenciales temporales",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1820,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Primer inicio de sesión",
+        "formDescription": "Ingresa con tus credenciales temporales y define tu nueva contraseña (mínimo 8 caracteres, con al menos una mayúscula y un número).",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Usuario",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Contraseña temporal",
+              "fieldType": "password",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Nueva contraseña",
+              "fieldType": "password",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Confirmar nueva contraseña",
+              "fieldType": "password",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bda46108-32a0-4f4c-ae87-37a4f3842e41",
+      "name": "4. Primer inicio de sesión y cambio obligatorio de contraseña",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        0
+      ],
+      "webhookId": "c512bee2-ad98-48f9-9be1-bb0100c9cebc"
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $input.first().json;\nconst cuentas = $('2. Creación automática de cuentas y licencias por rol').last().json;\nconst nueva = f['Nueva contraseña'];\nconst errores = [];\n\nif (f['Usuario'].trim().toLowerCase() !== cuentas.usuario) errores.push('El usuario no es correcto.');\nif (f['Contraseña temporal'] !== cuentas.passwordTemporal) errores.push('La contraseña temporal no es correcta.');\nif (nueva !== f['Confirmar nueva contraseña']) errores.push('Las contraseñas nuevas no coinciden.');\nif (nueva.length < 8 || !/[A-Z]/.test(nueva) || !/[0-9]/.test(nueva))\n  errores.push('La nueva contraseña debe tener mínimo 8 caracteres, una mayúscula y un número.');\nif (nueva === cuentas.passwordTemporal) errores.push('La nueva contraseña no puede ser igual a la temporal.');\n\n// Por seguridad, la contraseña NO se guarda: solo se registra que fue cambiada\nreturn [{ json: { valido: errores.length === 0, errores: errores.join(' ') } }];"
+      },
+      "id": "48f9030c-ea12-4e0d-a27d-1dfbf0326a27",
+      "name": "Validar cambio de contraseña",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d03d4af0-236f-4998-8ffa-f5376e3f51db",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1fe1f399-57f2-421c-aeae-ea11e4ee0f03",
+      "name": "¿Contraseña cambiada correctamente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Onboarding Empresa <onboarding@empresa.com>",
+        "toEmail": "={{ $('Preparar expediente').first().json.correo_personal }}",
+        "subject": "No pudimos actualizar tu contraseña",
+        "emailFormat": "html",
+        "html": "=<p>Hola {{ $('Preparar expediente').first().json.nombre }}, hubo un problema con tu primer inicio de sesión:</p>\n<p style=\"color:#b00\">{{ $json.errores }}</p>\n<p><a href=\"{{ $execution.resumeFormUrl }}\">👉 Intentar de nuevo</a></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "305d3aa9-b145-4631-9533-c4a87f45e27e",
+      "name": "Avisar error y reintentar inicio de sesión",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2860,
+        200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "empleados_onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "empleado_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar expediente').first().json.empleado_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "password_cambiada": "={{ true }}",
+            "estado": "Contraseña actualizada"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "password_cambiada",
+              "displayName": "password_cambiada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c5ee3262-7957-423e-917d-c65465dce041",
+      "name": "Registrar cambio de contraseña",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2860,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Onboarding Empresa <onboarding@empresa.com>",
+        "toEmail": "={{ $('Preparar expediente').first().json.correo_personal }}",
+        "subject": "Último paso técnico: valida tus accesos",
+        "emailFormat": "html",
+        "html": "=<p>Hola {{ $('Preparar expediente').first().json.nombre }}, tu contraseña fue actualizada ✅.</p>\n<p>Ahora entra a cada herramienta asignada (<b>{{ $('2. Creación automática de cuentas y licencias por rol').last().json.licencias_texto }}</b>) y cuéntanos si todo funciona:</p>\n<p><a href=\"{{ $execution.resumeFormUrl }}\">👉 Validar mis accesos</a></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "fb08c41c-17ea-4add-a2ea-b6459fd32a74",
+      "name": "Solicitar validación de accesos",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3120,
+        -100
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Validación de accesos",
+        "formDescription": "Confirma si pudiste ingresar a todas las herramientas asignadas.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "¿Las credenciales y accesos funcionan correctamente?",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Sí"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Si algo falla, describe el problema",
+              "fieldType": "textarea",
+              "requiredField": false,
+              "placeholder": "Ej: No puedo entrar a GitHub, dice que no tengo permisos"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "644b1209-536d-485d-a641-f44209f73bf6",
+      "name": "5. Validación de accesos a herramientas por parte del empleado",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3380,
+        -100
+      ],
+      "webhookId": "ebdef46a-17d1-454d-8265-1707c5d10975"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1c4c1f0b-67b2-4c40-b257-b8c9e29d5673",
+              "leftValue": "={{ $json['¿Las credenciales y accesos funcionan correctamente?'] }}",
+              "rightValue": "Sí",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ba155ae6-6329-4591-990f-e37ec2fd88ef",
+      "name": "6. ¿Las credenciales y accesos funcionan correctamente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3640,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const emp = $('Preparar expediente').first().json;\nconst cuentas = $('2. Creación automática de cuentas y licencias por rol').last().json;\nconst resp = $input.first().json;\nreturn [{ json: {\n  ticket_id: 'TI-' + Date.now(),\n  empleado_id: emp.empleado_id,\n  nombre: emp.nombre,\n  descripcion: resp['Si algo falla, describe el problema'] || 'El empleado reporta que sus accesos no funcionan (sin detalle).',\n  intento: cuentas.intento,\n  estado: 'Abierto',\n  fecha: new Date().toISOString(),\n}}];"
+      },
+      "id": "ccddf42b-e0f1-4382-a85c-fb7957d025f7",
+      "name": "Preparar ticket de soporte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3900,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "tickets_ti"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticket_id": "={{ $json.ticket_id }}",
+            "empleado_id": "={{ $json.empleado_id }}",
+            "nombre": "={{ $json.nombre }}",
+            "descripcion": "={{ $json.descripcion }}",
+            "intento": "={{ $json.intento }}",
+            "estado": "={{ $json.estado }}",
+            "fecha": "={{ $json.fecha }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ticket_id",
+              "displayName": "ticket_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "empleado_id",
+              "displayName": "empleado_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "descripcion",
+              "displayName": "descripcion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "intento",
+              "displayName": "intento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "65233f30-09ec-4702-8432-aa1967c82777",
+      "name": "Generar ticket de soporte automático",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4160,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Onboarding Empresa <onboarding@empresa.com>",
+        "toEmail": "ti@empresa.com",
+        "subject": "=[{{ $('Preparar ticket de soporte').first().json.ticket_id }}] Accesos fallidos - {{ $('Preparar expediente').first().json.nombre }}",
+        "emailFormat": "html",
+        "html": "=<h3>Nuevo ticket de soporte automático</h3>\n<ul>\n<li><b>Ticket:</b> {{ $('Preparar ticket de soporte').first().json.ticket_id }}</li>\n<li><b>Empleado:</b> {{ $('Preparar expediente').first().json.nombre }} ({{ $('Preparar expediente').first().json.empleado_id }})</li>\n<li><b>Rol:</b> {{ $('Preparar expediente').first().json.rol }}</li>\n<li><b>Licencias asignadas:</b> {{ $('2. Creación automática de cuentas y licencias por rol').last().json.licencias_texto }}</li>\n<li><b>Problema reportado:</b> {{ $('Preparar ticket de soporte').first().json.descripcion }}</li>\n<li><b>Intento #:</b> {{ $('2. Creación automática de cuentas y licencias por rol').last().json.intento }}</li>\n</ul>\n<p>El flujo regresará automáticamente a la creación de cuentas para corregir los accesos.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "49087239-b48d-4fc0-9088-ea45d0b4bc33",
+      "name": "Informar a TI",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4420,
+        200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "empleados_onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "empleado_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar expediente').first().json.empleado_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "=Corrección de accesos ({{ $('Preparar ticket de soporte').first().json.ticket_id }})"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "75070869-b51e-4ee6-947c-20480bc61735",
+      "name": "Marcar expediente: corrección de accesos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "empleados_onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "empleado_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar expediente').first().json.empleado_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "Accesos confirmados"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8e2747c3-679a-4f36-a677-19f9abbb7ef2",
+      "name": "Confirmación exitosa de accesos en el sistema",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3900,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mentores disponibles por área (se elige uno al azar)\nconst MENTORES = {\n  'Tecnología': [{ nombre: 'Carlos Rojas', correo: 'carlos.rojas@empresa.com' }, { nombre: 'Ana Torres', correo: 'ana.torres@empresa.com' }],\n  'Datos':      [{ nombre: 'Julián Pérez', correo: 'julian.perez@empresa.com' }, { nombre: 'Marcela Díaz', correo: 'marcela.diaz@empresa.com' }],\n  'Diseño':     [{ nombre: 'Sofía Herrera', correo: 'sofia.herrera@empresa.com' }],\n  'Ventas':     [{ nombre: 'Andrés Castillo', correo: 'andres.castillo@empresa.com' }, { nombre: 'Paula Medina', correo: 'paula.medina@empresa.com' }],\n};\nconst CORREO_EQUIPO = {\n  'Tecnología': 'equipo.tecnologia@empresa.com', 'Datos': 'equipo.datos@empresa.com',\n  'Diseño': 'equipo.diseno@empresa.com', 'Ventas': 'equipo.ventas@empresa.com',\n};\n\nconst emp = $('Preparar expediente').first().json;\nconst lista = MENTORES[emp.area] ?? MENTORES['Tecnología'];\nconst mentor = lista[Math.floor(Math.random() * lista.length)];\n\nreturn [{ json: { mentor, correo_equipo: CORREO_EQUIPO[emp.area] ?? 'equipo@empresa.com' } }];"
+      },
+      "id": "7e0b1ad7-5d54-4acf-ad8e-d0bb7cdafa57",
+      "name": "7. Asignación automática de mentor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4160,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Onboarding Empresa <onboarding@empresa.com>",
+        "toEmail": "={{ $json.correo_equipo }}",
+        "subject": "=👋 {{ $('Preparar expediente').first().json.nombre }} se une al equipo de {{ $('Preparar expediente').first().json.area }}",
+        "emailFormat": "html",
+        "html": "=<p>Hola equipo de <b>{{ $('Preparar expediente').first().json.area }}</b>,</p>\n<p>Les presentamos a <b>{{ $('Preparar expediente').first().json.nombre }}</b>, nuevo/a <b>{{ $('Preparar expediente').first().json.rol }}</b>, quien ingresa el {{ $('Preparar expediente').first().json.fecha_ingreso }}. Su correo es {{ $('Preparar expediente').first().json.correo_corporativo }}.</p>\n<p>Su mentor/a asignado/a es <b>{{ $json.mentor.nombre }}</b> (en copia). ¡Denle la bienvenida!</p>",
+        "options": {
+          "appendAttribution": false,
+          "ccEmail": "={{ $json.mentor.correo }}"
+        }
+      },
+      "id": "8b3dc728-3bc5-4d8c-8a0b-e7bd5ba73cff",
+      "name": "7. Notificación al equipo y al mentor",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4420,
+        -200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "empleados_onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "empleado_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar expediente').first().json.empleado_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mentor": "={{ $('7. Asignación automática de mentor').first().json.mentor.nombre }}",
+            "estado": "Mentor asignado"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "mentor",
+              "displayName": "mentor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "20020890-4828-443c-ae65-4f7a237479f3",
+      "name": "Registrar mentor en el expediente",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4680,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Onboarding Empresa <onboarding@empresa.com>",
+        "toEmail": "={{ $('Preparar expediente').first().json.correo_personal }}",
+        "subject": "Documentos de ingreso para firma digital",
+        "emailFormat": "html",
+        "html": "=<p>Hola {{ $('Preparar expediente').first().json.nombre }}, revisa los documentos de tu vinculación:</p>\n<ol>\n<li><a href=\"https://example.com/docs/contrato-laboral.pdf\">Contrato laboral</a></li>\n<li><a href=\"https://example.com/docs/politica-datos.pdf\">Política de tratamiento de datos</a></li>\n<li><a href=\"https://example.com/docs/reglamento-interno.pdf\">Reglamento interno de trabajo</a></li>\n</ol>\n<p><a href=\"{{ $execution.resumeFormUrl }}\">✍️ Firmar digitalmente</a></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e3845d8f-10fa-4cad-a1cb-cc0181c789b5",
+      "name": "8. Envío de paquete de documentos para firma digital",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4940,
+        -200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Firma digital de documentos",
+        "formDescription": "Al firmar confirmas que leíste y aceptas los documentos enviados a tu correo.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Contrato laboral",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Leído y aceptado"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Política de tratamiento de datos",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Leído y aceptado"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Reglamento interno de trabajo",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Leído y aceptado"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Firma (escribe tu nombre completo)",
+              "fieldType": "text",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2326eda-3f4d-4358-8228-d80ba7907647",
+      "name": "Firma digital de documentos",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        5200,
+        -200
+      ],
+      "webhookId": "9f89fcb3-ce78-4223-8ce2-6eb4a7f45391"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "empleados_onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "empleado_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar expediente').first().json.empleado_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "documentos_firmados": "={{ true }}",
+            "fecha_firma": "={{ $now.toISO() }}",
+            "estado": "Documentos firmados"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "documentos_firmados",
+              "displayName": "documentos_firmados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha_firma",
+              "displayName": "fecha_firma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c14a1d56-360b-4e3c-8342-718e2bad2b91",
+      "name": "Registrar firma en el expediente",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5460,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const CURSOS_COMUNES = ['Inducción corporativa', 'Seguridad de la información', 'Política de tratamiento de datos'];\nconst CURSOS_POR_ROL = {\n  'Desarrollador':     ['Git y flujo de trabajo del equipo', 'Estándares de código', 'Arquitectura de nuestros sistemas'],\n  'Analista de Datos': ['Gobierno de datos', 'Power BI avanzado', 'Modelo de datos corporativo'],\n  'Diseñador UX':      ['Design System de la empresa', 'Investigación con usuarios', 'Accesibilidad web'],\n  'Comercial':         ['Portafolio de productos', 'Uso de HubSpot CRM', 'Técnicas de negociación'],\n};\nconst emp = $('Preparar expediente').first().json;\nconst cursos = [...CURSOS_COMUNES, ...(CURSOS_POR_ROL[emp.rol] ?? [])];\nconst fechaLimite = $now.plus({ days: 30 }).toFormat('yyyy-MM-dd');\nreturn [{ json: { cursos, cursos_texto: cursos.join(', '), fechaLimite } }];"
+      },
+      "id": "f2672fc7-0747-4d72-9a57-8bfc2638a86c",
+      "name": "9. Asignación del plan de capacitación inicial en LMS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5720,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "empleados_onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "empleado_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar expediente').first().json.empleado_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cursos_lms": "={{ $json.cursos_texto }}",
+            "estado": "Capacitación asignada"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cursos_lms",
+              "displayName": "cursos_lms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "f3b784a5-638b-4118-b83d-87eba3931178",
+      "name": "Registrar plan LMS en el expediente",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5980,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Onboarding Empresa <onboarding@empresa.com>",
+        "toEmail": "={{ $('Preparar expediente').first().json.correo_personal }}",
+        "subject": "Tu plan de capacitación inicial está listo 🎓",
+        "emailFormat": "html",
+        "html": "=<p>Hola {{ $('Preparar expediente').first().json.nombre }}, en el LMS te asignamos estos cursos (fecha límite: {{ $('9. Asignación del plan de capacitación inicial en LMS').first().json.fechaLimite }}):</p>\n<ul>{{ $('9. Asignación del plan de capacitación inicial en LMS').first().json.cursos.map(c => '<li>' + c + '</li>').join('') }}</ul>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "35c9352a-a53a-459c-bd33-3ab7a0c96d93",
+      "name": "Notificar plan de capacitación",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        6240,
+        -200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "Onboarding Empresa <onboarding@empresa.com>",
+        "toEmail": "={{ $('Preparar expediente').first().json.correo_personal }}",
+        "subject": "¿Cómo fue tu proceso de onboarding?",
+        "emailFormat": "html",
+        "html": "=<p>Hola {{ $('Preparar expediente').first().json.nombre }}, ¡ya casi terminamos! Cuéntanos cómo fue tu experiencia:</p>\n<p><a href=\"{{ $execution.resumeFormUrl }}\">📝 Responder encuesta (1 minuto)</a></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "42834d80-f163-4eda-b171-da63972e4b20",
+      "name": "10. Envío de encuesta automática de satisfacción de onboarding",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        6500,
+        -200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Encuesta de satisfacción de onboarding",
+        "formDescription": "Tu opinión nos ayuda a mejorar el proceso.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "¿Qué tan satisfecho/a estás con tu onboarding? (1 a 5)",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "5"
+                  },
+                  {
+                    "option": "4"
+                  },
+                  {
+                    "option": "3"
+                  },
+                  {
+                    "option": "2"
+                  },
+                  {
+                    "option": "1"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "¿Qué mejorarías?",
+              "fieldType": "textarea",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "73597387-9cd0-4b96-b4fd-71bff6a8f54b",
+      "name": "Respuesta de la encuesta",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        6760,
+        -200
+      ],
+      "webhookId": "d026e4cf-4c81-48e1-bb08-77182087d049"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "empleados_onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "empleado_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar expediente').first().json.empleado_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "calificacion_encuesta": "={{ Number($json['¿Qué tan satisfecho/a estás con tu onboarding? (1 a 5)']) }}",
+            "comentario_encuesta": "={{ $json['¿Qué mejorarías?'] || '' }}",
+            "fecha_cierre": "={{ $now.toISO() }}",
+            "estado": "Completado"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "calificacion_encuesta",
+              "displayName": "calificacion_encuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "comentario_encuesta",
+              "displayName": "comentario_encuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha_cierre",
+              "displayName": "fecha_cierre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "717667d1-d41e-4176-8640-3c0ab1e8bb96",
+      "name": "11. Cierre del flujo y actualización de expediente a \"Completado\"",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        7020,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Onboarding Empresa <onboarding@empresa.com>",
+        "toEmail": "rrhh@empresa.com",
+        "subject": "=✅ Onboarding completado: {{ $json.nombre }}",
+        "emailFormat": "html",
+        "html": "=<h3>Onboarding completado</h3>\n<ul>\n<li><b>Empleado:</b> {{ $json.nombre }} ({{ $json.empleado_id }})</li>\n<li><b>Rol / Área:</b> {{ $json.rol }} / {{ $json.area }}</li>\n<li><b>Licencias:</b> {{ $json.licencias }}</li>\n<li><b>Intentos de accesos:</b> {{ $json.intentos_accesos }}</li>\n<li><b>Mentor:</b> {{ $json.mentor }}</li>\n<li><b>Documentos firmados:</b> {{ $json.documentos_firmados ? 'Sí' : 'No' }}</li>\n<li><b>Cursos LMS:</b> {{ $json.cursos_lms }}</li>\n<li><b>Satisfacción:</b> {{ $json.calificacion_encuesta }}/5 — {{ $json.comentario_encuesta }}</li>\n<li><b>Estado:</b> {{ $json.estado }}</li>\n</ul>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8b3c511d-0f0c-4839-a27e-fe2b767bb9f8",
+      "name": "Enviar resumen a RRHH",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        7280,
+        -200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP Mailpit"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "1. Registro de nueva contratación": {
+      "main": [
+        [
+          {
+            "node": "Crear tabla empleados_onboarding (si no existe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear tabla empleados_onboarding (si no existe)": {
+      "main": [
+        [
+          {
+            "node": "Crear tabla tickets_ti (si no existe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear tabla tickets_ti (si no existe)": {
+      "main": [
+        [
+          {
+            "node": "Preparar expediente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar expediente": {
+      "main": [
+        [
+          {
+            "node": "Guardar expediente en el sistema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar expediente en el sistema": {
+      "main": [
+        [
+          {
+            "node": "2. Creación automática de cuentas y licencias por rol",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Creación automática de cuentas y licencias por rol": {
+      "main": [
+        [
+          {
+            "node": "Registrar cuentas en el expediente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar cuentas en el expediente": {
+      "main": [
+        [
+          {
+            "node": "3. Envío de correo de bienvenida y credenciales temporales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Envío de correo de bienvenida y credenciales temporales": {
+      "main": [
+        [
+          {
+            "node": "4. Primer inicio de sesión y cambio obligatorio de contraseña",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Primer inicio de sesión y cambio obligatorio de contraseña": {
+      "main": [
+        [
+          {
+            "node": "Validar cambio de contraseña",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar cambio de contraseña": {
+      "main": [
+        [
+          {
+            "node": "¿Contraseña cambiada correctamente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Contraseña cambiada correctamente?": {
+      "main": [
+        [
+          {
+            "node": "Registrar cambio de contraseña",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar error y reintentar inicio de sesión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar error y reintentar inicio de sesión": {
+      "main": [
+        [
+          {
+            "node": "4. Primer inicio de sesión y cambio obligatorio de contraseña",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar cambio de contraseña": {
+      "main": [
+        [
+          {
+            "node": "Solicitar validación de accesos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solicitar validación de accesos": {
+      "main": [
+        [
+          {
+            "node": "5. Validación de accesos a herramientas por parte del empleado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Validación de accesos a herramientas por parte del empleado": {
+      "main": [
+        [
+          {
+            "node": "6. ¿Las credenciales y accesos funcionan correctamente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. ¿Las credenciales y accesos funcionan correctamente?": {
+      "main": [
+        [
+          {
+            "node": "Confirmación exitosa de accesos en el sistema",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar ticket de soporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar ticket de soporte": {
+      "main": [
+        [
+          {
+            "node": "Generar ticket de soporte automático",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar ticket de soporte automático": {
+      "main": [
+        [
+          {
+            "node": "Informar a TI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Informar a TI": {
+      "main": [
+        [
+          {
+            "node": "Marcar expediente: corrección de accesos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar expediente: corrección de accesos": {
+      "main": [
+        [
+          {
+            "node": "2. Creación automática de cuentas y licencias por rol",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmación exitosa de accesos en el sistema": {
+      "main": [
+        [
+          {
+            "node": "7. Asignación automática de mentor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7. Asignación automática de mentor": {
+      "main": [
+        [
+          {
+            "node": "7. Notificación al equipo y al mentor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7. Notificación al equipo y al mentor": {
+      "main": [
+        [
+          {
+            "node": "Registrar mentor en el expediente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar mentor en el expediente": {
+      "main": [
+        [
+          {
+            "node": "8. Envío de paquete de documentos para firma digital",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8. Envío de paquete de documentos para firma digital": {
+      "main": [
+        [
+          {
+            "node": "Firma digital de documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firma digital de documentos": {
+      "main": [
+        [
+          {
+            "node": "Registrar firma en el expediente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar firma en el expediente": {
+      "main": [
+        [
+          {
+            "node": "9. Asignación del plan de capacitación inicial en LMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "9. Asignación del plan de capacitación inicial en LMS": {
+      "main": [
+        [
+          {
+            "node": "Registrar plan LMS en el expediente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar plan LMS en el expediente": {
+      "main": [
+        [
+          {
+            "node": "Notificar plan de capacitación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar plan de capacitación": {
+      "main": [
+        [
+          {
+            "node": "10. Envío de encuesta automática de satisfacción de onboarding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10. Envío de encuesta automática de satisfacción de onboarding": {
+      "main": [
+        [
+          {
+            "node": "Respuesta de la encuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta de la encuesta": {
+      "main": [
+        [
+          {
+            "node": "11. Cierre del flujo y actualización de expediente a \"Completado\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "11. Cierre del flujo y actualización de expediente a \"Completado\"": {
+      "main": [
+        [
+          {
+            "node": "Enviar resumen a RRHH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
